@@ -1,0 +1,6 @@
+{
+  "name": "Aydınar R10",
+  "description": "Safir kanatlı Aydınar'ı yönettiğiniz, Lord Zeron'un dalgalarına karşı savaştığınız ve USTA robotuyla 3B araç ve silahlar ürettiğiniz uzay aksiyon oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

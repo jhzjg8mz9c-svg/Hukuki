@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "Online multiplayer server room for Aydınar R10 co-op",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 10 },
+        "name": { "type": "string", "maxLength": 100 },
+        "hostName": { "type": "string", "maxLength": 50 },
+        "status": { "type": "string", "enum": ["lobby", "in_game", "victory", "ended"] },
+        "wave": { "type": "integer" },
+        "activeStoryMissionId": { "type": "integer" },
+        "maxPlayers": { "type": "integer" },
+        "playerCount": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["code", "name", "hostName", "status", "wave"]
+    },
+    "PlayerState": {
+      "title": "PlayerState",
+      "description": "Real-time state of a player in a co-op room",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 50 },
+        "role": { "type": "string", "enum": ["host", "member"] },
+        "character": { "type": "string", "enum": ["aydinar", "usta", "zeron"] },
+        "health": { "type": "number" },
+        "maxHealth": { "type": "number" },
+        "isReady": { "type": "boolean" },
+        "isSword": { "type": "boolean" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "posZ": { "type": "number" },
+        "rotY": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["roomId", "playerName", "health", "maxHealth"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Chat or tactical ping in a multiplayer room",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 128 },
+        "sender": { "type": "string", "maxLength": 50 },
+        "senderRole": { "type": "string", "enum": ["aydinar", "usta", "zeron", "system"] },
+        "channel": { "type": "string", "enum": ["room", "usta_workshop"] },
+        "text": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["roomId", "sender", "text"]
+    },
+    "SuperAccount": {
+      "title": "SuperAccount",
+      "description": "Persistent Super ID cloud account linked to Google or Microsoft/Outlook login",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "superIdTag": { "type": "string", "maxLength": 32 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "callsign": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 60 },
+        "scraps": { "type": "number" },
+        "highWave": { "type": "number" },
+        "kills": { "type": "number" },
+        "score": { "type": "number" },
+        "statsJson": { "type": "string", "maxLength": 10000 },
+        "profileJson": { "type": "string", "maxLength": 50000 },
+        "inventoryJson": { "type": "string", "maxLength": 250000 },
+        "achievementsJson": { "type": "string", "maxLength": 10000 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "superIdTag", "callsign", "scraps", "highWave", "updatedAt"]
+    },
+    "PvpRanking": {
+      "title": "PvpRanking",
+      "description": "Competitive PvP arena ELO ranking and match statistics for a player",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 50 },
+        "title": { "type": "string", "maxLength": 60 },
+        "avatarId": { "type": "string", "maxLength": 32 },
+        "rating": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "kills": { "type": "number" },
+        "customWeaponName": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "playerName", "rating", "wins", "losses", "kills", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Multiplayer rooms"
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": "PlayerState",
+      "description": "Players in room"
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": "RoomMessage",
+      "description": "Tactical and player-to-player workshop messages in room"
+    },
+    "/super_accounts/{userId}": {
+      "schema": "SuperAccount",
+      "description": "Super ID cloud saves strictly isolated per authenticated user"
+    },
+    "/pvp_leaderboard/{userId}": {
+      "schema": "PvpRanking",
+      "description": "Competitive PvP arena leaderboard rankings"
+    }
+  }
+}

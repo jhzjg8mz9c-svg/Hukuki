@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidSuperAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'superIdTag', 'callsign', 'scraps', 'highWave', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'superIdTag',
+          'provider',
+          'displayName',
+          'email',
+          'callsign',
+          'title',
+          'scraps',
+          'highWave',
+          'kills',
+          'score',
+          'statsJson',
+          'profileJson',
+          'inventoryJson',
+          'achievementsJson',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128
+        && data.superIdTag is string && data.superIdTag.size() >= 4 && data.superIdTag.size() <= 32
+        && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 40
+        && data.scraps is number && data.scraps >= 0
+        && data.highWave is number && data.highWave >= 1
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('provider' in data) || (data.provider is string && data.provider.size() <= 40))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 60))
+        && (!('kills' in data) || (data.kills is number && data.kills >= 0))
+        && (!('score' in data) || (data.score is number && data.score >= 0))
+        && (!('statsJson' in data) || (data.statsJson is string && data.statsJson.size() <= 10000))
+        && (!('profileJson' in data) || (data.profileJson is string && data.profileJson.size() <= 50000))
+        && (!('inventoryJson' in data) || (data.inventoryJson is string && data.inventoryJson.size() <= 250000))
+        && (!('achievementsJson' in data) || (data.achievementsJson is string && data.achievementsJson.size() <= 10000));
+    }
+
+    function isValidPvpRanking(data, userId) {
+      return data.keys().hasAll(['uid', 'playerName', 'rating', 'wins', 'losses', 'kills', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'playerName',
+          'title',
+          'avatarId',
+          'rating',
+          'wins',
+          'losses',
+          'kills',
+          'customWeaponName',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 50
+        && data.rating is number && data.rating >= 100 && data.rating <= 10000
+        && data.wins is number && data.wins >= 0
+        && data.losses is number && data.losses >= 0
+        && data.kills is number && data.kills >= 0
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('title' in data) || (data.title is string && data.title.size() <= 60))
+        && (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() <= 32))
+        && (!('customWeaponName' in data) || (data.customWeaponName is string && data.customWeaponName.size() <= 80));
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll(['code', 'name', 'hostName', 'status', 'wave'])
+        && data.keys().hasOnly([
+          'id',
+          'code',
+          'name',
+          'hostName',
+          'status',
+          'wave',
+          'activeStoryMissionId',
+          'maxPlayers',
+          'playerCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 10
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 50
+        && data.status is string && data.status in ['lobby', 'in_game', 'victory', 'ended']
+        && data.wave is number && data.wave >= 1 && data.wave <= 9999
+        && (!('id' in data) || (data.id is string && data.id.size() <= 128))
+        && (!('activeStoryMissionId' in data) || (data.activeStoryMissionId is number && data.activeStoryMissionId >= 1 && data.activeStoryMissionId <= 25))
+        && (!('maxPlayers' in data) || (data.maxPlayers is number && data.maxPlayers >= 1 && data.maxPlayers <= 3))
+        && (!('playerCount' in data) || (data.playerCount is number && data.playerCount >= 0 && data.playerCount <= 3))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidRoomPlayer(data, roomId) {
+      return data.keys().hasAll(['roomId', 'playerName', 'health', 'maxHealth'])
+        && data.keys().hasOnly([
+          'id',
+          'roomId',
+          'playerName',
+          'role',
+          'character',
+          'health',
+          'maxHealth',
+          'isReady',
+          'isSword',
+          'posX',
+          'posY',
+          'posZ',
+          'rotY',
+          'updatedAt'
+        ])
+        && data.roomId is string && data.roomId == roomId && data.roomId.size() <= 128
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 50
+        && data.health is number && data.health >= 0 && data.health <= 50000
+        && data.maxHealth is number && data.maxHealth >= 1 && data.maxHealth <= 50000
+        && (!('id' in data) || (data.id is string && data.id.size() <= 128))
+        && (!('role' in data) || (data.role is string && data.role in ['host', 'member']))
+        && (!('character' in data) || (data.character is string && data.character in ['aydinar', 'usta', 'zeron']))
+        && (!('isReady' in data) || data.isReady is bool)
+        && (!('isSword' in data) || data.isSword is bool)
+        && (!('posX' in data) || data.posX is number)
+        && (!('posY' in data) || data.posY is number)
+        && (!('posZ' in data) || data.posZ is number)
+        && (!('rotY' in data) || data.rotY is number)
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidRoomMessage(data, roomId) {
+      return data.keys().hasAll(['roomId', 'sender', 'text'])
+        && data.keys().hasOnly([
+          'roomId',
+          'sender',
+          'senderRole',
+          'channel',
+          'text',
+          'createdAt'
+        ])
+        && data.roomId is string && data.roomId == roomId && data.roomId.size() <= 128
+        && data.sender is string && data.sender.size() >= 1 && data.sender.size() <= 50
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 200
+        && (!('senderRole' in data) || (data.senderRole is string && data.senderRole in ['aydinar', 'usta', 'zeron', 'system']))
+        && (!('channel' in data) || (data.channel is string && data.channel in ['room', 'usta_workshop']))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Super ID Cloud Account Storage (Strictly isolated per authenticated owner)
+    match /super_accounts/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidSuperAccount(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidSuperAccount(incoming(), userId)
+        && incoming().uid == resource.data.uid;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // PvP Arena Leaderboard Rankings (No PII stored; strictly validated per owner)
+    match /pvp_leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.rating >= 100;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidPvpRanking(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidPvpRanking(incoming(), userId)
+        && incoming().uid == resource.data.uid;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Multiplayer Rooms (Public game lobby metadata, strictly schema-validated)
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId);
+      allow list: if resource.data.status in ['lobby', 'in_game', 'victory', 'ended'];
+      allow create: if isValidId(roomId) && isValidRoom(incoming());
+      allow update: if isValidId(roomId)
+        && isValidRoom(incoming())
+        && incoming().code == resource.data.code
+        && resource.data.status != 'ended';
+      allow delete: if isValidId(roomId) && resource.data.status in ['lobby', 'ended'];
+
+      match /players/{playerId} {
+        allow get: if isValidId(roomId) && isValidId(playerId);
+        allow list: if resource.data.roomId == roomId;
+        allow create, update: if isValidId(roomId)
+          && isValidId(playerId)
+          && isValidRoomPlayer(incoming(), roomId)
+          && exists(/databases/$(database)/documents/rooms/$(roomId));
+        allow delete: if isValidId(roomId) && isValidId(playerId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(roomId) && isValidId(messageId);
+        allow list: if resource.data.roomId == roomId;
+        allow create: if isValidId(roomId)
+          && isValidId(messageId)
+          && isValidRoomMessage(incoming(), roomId)
+          && exists(/databases/$(database)/documents/rooms/$(roomId));
+        allow update, delete: if false;
+      }
+    }
+  }
+}
